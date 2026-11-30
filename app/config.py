@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     client_ip_header: str = "X-Forwarded-For"
     trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
 
+    # Key for hashing client IPs in logs. Unset: random per process.
+    log_ip_salt: SecretStr | None = None
+    log_level: str = Field(default="INFO", pattern="^(DEBUG|INFO|WARNING|ERROR)$")
+
     @property
     def allowed_origins(self) -> list[str]:
         return _split_csv(self.allowed_origins_raw)

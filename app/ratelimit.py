@@ -77,6 +77,12 @@ class RateLimiter:
             return Decision(True)
 
 
+def forwarded_entry_count(request: Request, header: str) -> int:
+    """How many entries the forwarding header carries (logged to learn the proxy layout)."""
+    joined = ",".join(request.headers.getlist(header))
+    return len([e for e in joined.split(",") if e.strip()])
+
+
 def client_ip(request: Request, header: str, trusted_hops: int) -> str:
     """Client IP as seen by our proxies.
 
@@ -85,7 +91,10 @@ def client_ip(request: Request, header: str, trusted_hops: int) -> str:
     further left are client-controlled and ignored. With 0 hops, use the socket peer.
     """
     if trusted_hops > 0:
-        entries = [e.strip() for e in request.headers.get(header, "").split(",") if e.strip()]
+        # A header may arrive as several lines (one per proxy); join them in order, like
+        # RFC 7230 says, so the rightmost entry is still the one our nearest proxy added.
+        joined = ",".join(request.headers.getlist(header))
+        entries = [e.strip() for e in joined.split(",") if e.strip()]
         if len(entries) >= trusted_hops:
             return entries[-trusted_hops]
     return request.client.host if request.client else "unknown"

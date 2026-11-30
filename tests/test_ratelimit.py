@@ -7,7 +7,7 @@ from app.config import Settings
 from app.denylist import compile_denylist
 from app.knowledge import load_profile
 from app.main import create_app, get_chat_service
-from app.ratelimit import DAY, RateLimiter, client_ip
+from app.ratelimit import DAY, RateLimiter, client_ip, forwarded_entry_count
 from tests.fakes import FakeChatModel, StubSearcher
 
 
@@ -78,10 +78,13 @@ class TestRateLimiter:
         assert rl.check("a").allowed
 
 
-def make_request(headers: dict[str, str], peer: str = "10.0.0.1") -> Request:
+def make_request(
+    headers: dict[str, str] | list[tuple[str, str]], peer: str = "10.0.0.1"
+) -> Request:
+    items = list(headers.items()) if isinstance(headers, dict) else headers
     scope = {
         "type": "http",
-        "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+        "headers": [(k.lower().encode(), v.encode()) for k, v in items],
         "client": (peer, 1234),
     }
     return Request(scope)
@@ -107,6 +110,11 @@ class TestClientIp:
     def test_zero_hops_uses_peer(self) -> None:
         req = make_request({"X-Forwarded-For": "1.2.3.4"})
         assert client_ip(req, "X-Forwarded-For", 0) == "10.0.0.1"
+
+    def test_repeated_header_lines_are_joined_in_order(self) -> None:
+        req = make_request([("X-Forwarded-For", "6.6.6.6"), ("X-Forwarded-For", "1.2.3.4")])
+        assert client_ip(req, "X-Forwarded-For", 1) == "1.2.3.4"
+        assert forwarded_entry_count(req, "X-Forwarded-For") == 2
 
     def test_custom_header(self) -> None:
         req = make_request({"True-Client-IP": "5.5.5.5"})
