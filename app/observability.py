@@ -17,7 +17,19 @@ from datetime import UTC, datetime
 from typing import Any
 
 LOGGER_NAME = "ask_fatah"
-_NOISY_LOGGERS = ("httpx", "httpcore", "google_genai", "google.genai", "urllib3")
+# Library loggers capped at WARNING. google-genai talks HTTP through httpx2 (Pydantic's fork,
+# logger "httpx2") or httpx, whichever is importable: on Vercel only runtime deps exist, so
+# it uses httpx2 and logs "HTTP Request: POST https://generativelanguage..." at INFO unless
+# capped. Child loggers (httpcore2.http11, google_genai.models, ...) inherit the cap.
+NOISY_LOGGERS = (
+    "httpx",
+    "httpx2",
+    "httpcore",
+    "httpcore2",
+    "google_genai",
+    "urllib3",
+    "requests",
+)
 
 
 class JsonFormatter(logging.Formatter):
@@ -50,7 +62,7 @@ def configure_logging(level: str = "INFO") -> logging.Logger:
     # uvicorn's access log prints raw client IPs and full paths: switch it off even when
     # the app is started with plain `uvicorn app.main:app`.
     logging.getLogger("uvicorn.access").disabled = True
-    for name in _NOISY_LOGGERS:
+    for name in NOISY_LOGGERS:
         logging.getLogger(name).setLevel(logging.WARNING)
     return logger
 

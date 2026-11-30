@@ -10,6 +10,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from app.config import Settings
 from app.denylist import compile_denylist
 from app.knowledge import load_profile
 from app.main import create_app, get_chat_service
-from app.observability import IpHasher
+from app.observability import NOISY_LOGGERS, IpHasher
 from tests.fakes import FakeChatModel, StubSearcher
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -138,6 +139,68 @@ def test_startup_event_has_no_secrets(capsys: pytest.CaptureFixture[str]) -> Non
 def test_uvicorn_access_log_is_disabled() -> None:
     create_app(Settings(_env_file=None))
     assert logging.getLogger("uvicorn.access").disabled
+
+
+class _Capture(logging.Handler):
+    def __init__(self) -> None:
+        super().__init__(level=logging.DEBUG)
+        self.records: list[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+@pytest.fixture
+def vercel_root_logging() -> Iterator[_Capture]:
+    """Reproduce Vercel's bootstrap: basicConfig(level=INFO, force=True) BEFORE our import."""
+    root = logging.getLogger()
+    saved_handlers, saved_level = root.handlers[:], root.level
+    saved_levels = {name: logging.getLogger(name).level for name in NOISY_LOGGERS}
+    for name in NOISY_LOGGERS:  # start from a clean slate, as in a fresh process
+        logging.getLogger(name).setLevel(logging.NOTSET)
+    capture = _Capture()
+    logging.basicConfig(level=logging.INFO, handlers=[capture], force=True)
+    try:
+        yield capture
+    finally:
+        root.handlers[:] = saved_handlers
+        root.setLevel(saved_level)
+        for name, level in saved_levels.items():
+            logging.getLogger(name).setLevel(level)
+
+
+def test_http_client_info_logs_are_dropped_under_vercel_logging(
+    vercel_root_logging: _Capture,
+) -> None:
+    create_app(Settings(_env_file=None))
+    for name in (*NOISY_LOGGERS, "httpcore2.http11", "google_genai.models"):
+        logging.getLogger(name).info("HTTP Request: POST https://example.invalid/?key=secret")
+    logging.getLogger("httpx2").warning("real problem")
+    messages = [r.getMessage() for r in vercel_root_logging.records]
+    assert messages == ["real problem"]
+
+
+def test_real_httpx2_request_is_not_logged(vercel_root_logging: _Capture) -> None:
+    import http.server
+    import threading
+
+    import httpx2
+
+    create_app(Settings(_env_file=None))
+    server = http.server.HTTPServer(("127.0.0.1", 0), http.server.BaseHTTPRequestHandler)
+    threading.Thread(target=server.handle_request, daemon=True).start()
+    with contextlib.suppress(httpx2.HTTPError):
+        httpx2.get(f"http://127.0.0.1:{server.server_port}/x", timeout=5)
+    server.server_close()
+    assert not [r for r in vercel_root_logging.records if r.name.startswith(("httpx", "httpcore"))]
+
+
+@pytest.mark.parametrize("library", ["httpx", "httpx2"])
+def test_every_http_client_google_genai_can_use_is_capped(library: str) -> None:
+    """Guard: if a client library logs under a name we don't cap, this fails."""
+    client_module = pytest.importorskip(f"{library}._client")
+    logger_name: str = client_module.logger.name
+    assert logger_name.split(".")[0] in NOISY_LOGGERS
 
 
 class TestIpHasher:
