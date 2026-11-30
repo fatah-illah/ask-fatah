@@ -1,0 +1,20 @@
+# Only app/, knowledge/, data/, pyproject.toml and uv.lock are needed in the image.
+.git
+.github
+.idea
+.vscode
+.venv
+.env
+.env.*
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+htmlcov
+tests
+scripts
+evals
+*.md
+Dockerfile
+.dockerignore
