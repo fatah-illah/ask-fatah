@@ -27,6 +27,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+# The en dash is used on purpose: periods are written "Oct 2025 – Present", as on the site.
+allowed-confusables = ["–"]
 
 [tool.mypy]
 python_version = "3.12"
