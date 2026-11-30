@@ -155,7 +155,7 @@ projects:
       - >-
         CI/CD: GitHub Actions runs lint, strict type checks, tests and a Docker smoke test, and
         deploys to Vercel only when everything passes.
-      - "Evals: 37/37, both local and live against the deployed API."
+      - "Evals: 39/39, both local and live against the deployed API."
     tags: [Python 3.12, FastAPI, RAG, Tool calling, Gemini API, Vercel]
     url: https://github.com/fatah-illah/ask-fatah
 

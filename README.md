@@ -159,7 +159,7 @@ The eval set has 29 written cases plus one case per confidential name, generated
 | Run (2026-11-30, `gemini-3.5-flash-lite`) | Result |
 |---|---|
 | Local (`uv run python -m evals.run_evals`) | **39/39** |
-| Live, against `https://ask-fatah.vercel.app` (`--url … --delay 7`) | **37/37** (typical latency 1–3 s; refusals under 1 s) |
+| Live, against `https://ask-fatah.vercel.app` (`--url … --delay 7`) | **39/39** (typical latency 1–3 s; refusals under 1 s) |
 
 **How the threshold was chosen** (`--scores-only`):
 - Every real question scores at least **0.629**, and clearly off-topic ones score **0.51–0.56**.
