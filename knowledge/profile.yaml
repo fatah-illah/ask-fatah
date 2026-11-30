@@ -1,0 +1,167 @@
+# Single source of truth for structured facts. Copied verbatim from
+# https://fatah-illah.github.io/my-portofolio-project/ (resume PDF excluded).
+# Current employers stay anonymized exactly as on the site.
+source_url: https://fatah-illah.github.io/my-portofolio-project/
+
+name: Fatahillah
+title: Software Engineer
+location: Jakarta, Indonesia
+headline: >-
+  I build backend systems, data pipelines, and enterprise integrations. 3+ years of experience,
+  working remotely with teams in Taiwan and North America.
+
+stats:
+  - "3+ years of experience"
+  - "48 projects delivered since Oct 2025"
+  - "20+ legacy web app migrations"
+  - "8+ EDI trading-partner setups"
+
+experience:
+  - id: remote-developer-telecom
+    title: Remote Developer
+    organization: IT services firm, placed with a Taiwan-based telecom company
+    location: Remote
+    employment_type: Full-time
+    start: "2025-10"
+    end: null
+    highlights:
+      - >-
+        Migrated a retrieval-augmented generation (RAG) pipeline to PostgreSQL, implementing hybrid
+        vector and full-text search, multi-provider embeddings (OpenAI, Azure OpenAI, Hugging Face),
+        and multi-tenant permission filtering.
+      - >-
+        Built modular ETL pipelines on Apache Airflow (Celery, Redis) with versioned builds and
+        rollback, Flower/Prometheus monitoring, CI/CD, documentation, and runbooks.
+      - >-
+        Contributed to an end-to-end Django web application migration, from initial build to project
+        completion, including manual alarm SMS notifications.
+      - >-
+        Developing automated web UI test suites for production web platforms using Python, Selenium,
+        pytest, and Allure, with BDD-style (Given/When/Then) scenarios, a component-based Page Object
+        design, and parallel runs with automatic retries.
+      - >-
+        Built selected modules and features end to end for a simulated retail e-commerce back office
+        used by an AI agent platform, covering FastAPI backend APIs, a React + TypeScript UI,
+        automated tests, and test scenarios, following a spec-driven, test-first workflow.
+    tags: [Python, RAG, PostgreSQL, Apache Airflow, Redis, Django, FastAPI, React, TypeScript, Selenium, pytest]
+
+  - id: edi-consultant-canada
+    title: IT Consultant – Programmer (EDI / .NET)
+    organization: Canadian EDI software company
+    location: Remote
+    employment_type: Freelance Contract
+    start: "2025-10"
+    end: null
+    highlights:
+      - >-
+        Delivered 48 projects since Oct 2025, with 5 more in progress (development, QA, or client
+        testing), covering legacy web migrations, EDI trading-partner setups, and internal support
+        tools.
+      - >-
+        Migrated 20+ legacy client web applications to the company's EDI web platform, many in 1–7
+        development days.
+      - >-
+        Implemented 8+ EDI trading-partner setups and change requests for automotive and food retail
+        clients, covering ASN (856), planning schedule (830), and EDIFACT DELFOR flows.
+      - >-
+        Developing Canadian customs electronic reporting features, including daily notices and
+        statements of account.
+      - Migrated legacy FoxPro and ASP.NET WebForms functionality to a modern .NET framework.
+    tags: [EDI, EDIFACT, .NET, ASP.NET WebForms, FoxPro]
+
+  - id: lg-sinarmas
+    title: .NET/Java Developer, Smart Factory Development Team
+    organization: PT LG Sinarmas Technology Solutions
+    location: Jakarta, Indonesia
+    start: "2024-08"
+    end: "2025-07"
+    highlights:
+      - >-
+        Engineered an Image Re-Inspection System using Oracle Database and SQL Server, reducing
+        defect rates by 25%.
+      - >-
+        Developed internal applications (Spring Boot, React, PostgreSQL) for recruitment management
+        and developer KPI tracking.
+    tags: [Oracle Database, SQL Server, Spring Boot, React, PostgreSQL]
+
+  - id: lg-cns
+    title: .NET/Java Developer
+    organization: LG CNS Indonesia
+    location: Karawang, Indonesia
+    start: "2024-05"
+    end: "2024-07"
+    highlights:
+      - Optimized MES modules for 9+ factories, reducing average response time from 5 to 3.5 days.
+      - Authored system architecture documentation to accelerate onboarding, cutting training time by 75%.
+    tags: [MES]
+
+  - id: merkle
+    title: Backend Engineer (Freelance)
+    organization: Merkle Innovation Technology
+    location: Remote
+    start: "2024-01"
+    end: "2024-04"
+    highlights:
+      - >-
+        Delivered 5+ REST API endpoints using Node.js & TypeScript for a hospital website, boosting
+        API performance by 30%.
+      - Executed integration testing and UAT in coordination with cross-functional teams.
+    tags: [Node.js, TypeScript, REST APIs]
+
+  - id: sisi
+    title: Backend Developer (Freelance)
+    organization: Sinergi Informatika Semen Indonesia
+    location: Remote
+    start: "2023-12"
+    end: "2024-04"
+    highlights:
+      - >-
+        Implemented ERP modules using Java (iDempiere) and integrated 5+ third-party systems via REST
+        APIs.
+      - Created financial and operational reports using Jasper Reports & PostgreSQL.
+    tags: [Java, iDempiere, REST APIs, Jasper Reports, PostgreSQL]
+
+  - id: stellar-data
+    title: Backend Programmer
+    organization: Stellar Data Constellation
+    location: South Tangerang, Indonesia
+    start: "2023-10"
+    end: "2024-06"
+    highlights:
+      - Automated 15+ Android workflows using Python (UIAutomator, ADB), cutting manual work by 70%.
+      - Built a FastAPI-based internal app to manage over 1,000 automated daily activities.
+    tags: [Python, UIAutomator, ADB, FastAPI]
+
+  - id: code-academy
+    title: Backend Developer (Bootcamp)
+    organization: Code Academy
+    location: Bogor, Indonesia
+    start: "2023-05"
+    end: "2023-08"
+    highlights:
+      - >-
+        Built an e-commerce and learning platform in Golang (Gin) & PostgreSQL with authentication,
+        enrolment, and payment modules.
+    tags: [Go, Gin, PostgreSQL]
+
+skills:
+  Languages: [Python, "C# (.NET)", Java, Go (Golang), JavaScript, TypeScript, SQL]
+  Frameworks: [ASP.NET WebForms (AJAX), ASP.NET MVC, Django, Spring Boot, FastAPI, Gin, React]
+  AI / Data & Integration:
+    [RAG, pgvector, Apache Airflow, "EDI (ANSI X12, EDIFACT, IDOC, flat files)", REST APIs]
+  Databases: [PostgreSQL, SQL Server, Oracle Database, MySQL, MongoDB, SQLite]
+  Tools & Testing: [Git, GitLab CI, Docker, Kubernetes, AWS, Selenium, pytest, Allure]
+  Spoken Languages: [Indonesian (Native), English (Professional Working Proficiency)]
+
+education:
+  - degree: Bachelor of Science in Mathematics
+    year: 2021
+    institution: Universitas Ahmad Dahlan
+    location: Yogyakarta, Indonesia
+
+contact:
+  note: The best way to reach me is by email. I'm also on LinkedIn and GitHub.
+  email: fatahillahera18@gmail.com
+  linkedin: https://www.linkedin.com/in/fatahillaahh/
+  github: https://github.com/fatah-illah
+  location: Jakarta, Indonesia
