@@ -21,6 +21,9 @@ class Settings(BaseSettings):
         default="https://fatah-illah.github.io", alias="ALLOWED_ORIGINS"
     )
     denylist_raw: SecretStr = Field(default=SecretStr(""), alias="DENYLIST")
+    # Production sets this to true: /chat then refuses to run (503) without a denylist,
+    # instead of silently answering with the output filter disabled.
+    require_denylist: bool = False
 
     relevance_threshold: float = Field(default=0.58, ge=-1.0, le=1.0)
     retrieval_k: int = Field(default=4, ge=1, le=10)

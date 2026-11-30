@@ -41,6 +41,10 @@ def get_chat_service() -> ChatService:
     """Built lazily on the first /chat call so /health stays fast on a cold start."""
     settings = get_settings()
     if settings.gemini_api_key is None:
+        log_event("chat_unavailable", logging.ERROR, reason="GEMINI_API_KEY missing")
+        raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL)
+    if settings.require_denylist and not settings.denylist:
+        log_event("chat_unavailable", logging.ERROR, reason="DENYLIST required but empty")
         raise HTTPException(status_code=503, detail=UNAVAILABLE_DETAIL)
     key = settings.gemini_api_key.get_secret_value()
     return ChatService(
@@ -170,6 +174,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allowed_origins=settings.allowed_origins,
         trusted_proxy_hops=settings.trusted_proxy_hops,
         denylist_terms=len(settings.denylist),  # count only
+        require_denylist=settings.require_denylist,
     )
     return app
 

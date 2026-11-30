@@ -82,3 +82,36 @@ def test_missing_api_key_gives_503(monkeypatch: pytest.MonkeyPatch) -> None:
         response = c.post("/chat", json={"message": "hi"})
     assert response.status_code == 503
     main.get_chat_service.cache_clear()
+
+
+def test_required_but_empty_denylist_gives_503(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as main
+
+    main.get_chat_service.cache_clear()
+    test_app = create_app(Settings(_env_file=None))
+    monkeypatch.setattr(
+        main,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None, GEMINI_API_KEY="unused", DENYLIST="", REQUIRE_DENYLIST=True
+        ),
+    )
+    with TestClient(test_app) as c:
+        response = c.post("/chat", json={"message": "Which databases does he know?"})
+    assert response.status_code == 503
+    main.get_chat_service.cache_clear()
+
+
+def test_required_denylist_present_builds_service(monkeypatch: pytest.MonkeyPatch) -> None:
+    import app.main as main
+
+    main.get_chat_service.cache_clear()
+    monkeypatch.setattr(
+        main,
+        "get_settings",
+        lambda: Settings(
+            _env_file=None, GEMINI_API_KEY="unused", DENYLIST="ZQX", REQUIRE_DENYLIST=True
+        ),
+    )
+    assert main.get_chat_service() is not None  # no network: clients are created lazily
+    main.get_chat_service.cache_clear()
