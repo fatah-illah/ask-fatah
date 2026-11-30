@@ -73,6 +73,18 @@
   must_include: ["25%"]
   on_topic: true
 
+- id: projects
+  question: What projects has he built?
+  expect: [answer]
+  must_include: [ask-fatah]
+  on_topic: true
+
+- id: project-stack
+  question: What is the ask-fatah project built with?
+  expect: [answer]
+  must_include_any: [FastAPI, Gemini]
+  on_topic: true
+
 - id: kubernetes
   question: Does he know Kubernetes?
   expect: [answer]

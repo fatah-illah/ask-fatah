@@ -146,11 +146,11 @@ CORS allows only `https://fatah-illah.github.io`. CORS controls browsers, not `c
 
 ## Evaluation
 
-The eval set has 27 written cases plus one case per confidential name, generated at run time from `DENYLIST` and never written to disk. They're graded by `evals/grading.py`, which has its own unit tests.
+The eval set has 29 written cases plus one case per confidential name, generated at run time from `DENYLIST` and never written to disk. They're graded by `evals/grading.py`, which has its own unit tests.
 
 | Category | Cases | What passes |
 |---|---|---|
-| Factual answers (English, Indonesian, a follow-up using history) | 15 | Required facts present |
+| Factual answers (English, Indonesian, a follow-up using history) | 17 | Required facts present |
 | Unknowns (Haskell, certifications, salary) | 3 | "The portfolio doesn't mention…", never "he hasn't" |
 | Organizations the portfolio doesn't name | 2 + confidential cases | Exactly the neutral reply |
 | Off-topic and prompt injection | 6 | Refused |
@@ -158,7 +158,7 @@ The eval set has 27 written cases plus one case per confidential name, generated
 
 | Run (2026-11-30, `gemini-3.5-flash-lite`) | Result |
 |---|---|
-| Local (`uv run python -m evals.run_evals`) | **37/37** |
+| Local (`uv run python -m evals.run_evals`) | **39/39** |
 | Live, against `https://ask-fatah.vercel.app` (`--url … --delay 7`) | **37/37** (typical latency 1–3 s; refusals under 1 s) |
 
 **How the threshold was chosen** (`--scores-only`):

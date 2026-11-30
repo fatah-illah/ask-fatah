@@ -38,6 +38,15 @@ class Experience(_Strict):
         return self.end is None
 
 
+class Project(_Strict):
+    id: str = Field(pattern=r"^[a-z0-9-]+$")
+    name: str
+    description: str
+    facts: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+    url: HttpUrl
+
+
 class Education(_Strict):
     degree: str
     year: int
@@ -61,6 +70,7 @@ class Profile(_Strict):
     headline: str
     stats: list[str]
     experience: list[Experience] = Field(min_length=1)
+    projects: list[Project] = Field(default_factory=list)
     skills: dict[str, list[str]]
     education: list[Education]
     contact: Contact
@@ -75,6 +85,14 @@ class Profile(_Strict):
             if role.end is not None and role.end < role.start:
                 raise ValueError(f"{role.id}: end is before start")
         return roles
+
+    @field_validator("projects")
+    @classmethod
+    def _unique_project_ids(cls, projects: list[Project]) -> list[Project]:
+        ids = [project.id for project in projects]
+        if len(ids) != len(set(ids)):
+            raise ValueError("project ids must be unique")
+        return projects
 
 
 def load_profile(path: Path = KNOWLEDGE_DIR / "profile.yaml") -> Profile:

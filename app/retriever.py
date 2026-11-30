@@ -85,6 +85,17 @@ def build_chunks(
             Chunk(f"experience:{role['id']}", f"Experience: {role['title']}", "\n".join(lines))
         )
 
+    for project in profile.projects:
+        lines = [
+            f"Fatahillah's project: {project.name}",
+            project.description,
+            *(f"- {fact}" for fact in project.facts),
+        ]
+        if project.tags:
+            lines.append("Technologies: " + ", ".join(project.tags))
+        lines.append(f"GitHub: {project.url}")
+        chunks.append(Chunk(f"project:{project.id}", f"Project: {project.name}", "\n".join(lines)))
+
     for category, items in profile.skills.items():
         chunks.append(
             Chunk(

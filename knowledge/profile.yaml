@@ -144,6 +144,21 @@ experience:
         enrolment, and payment modules.
     tags: [Go, Gin, PostgreSQL]
 
+projects:
+  - id: ask-fatah
+    name: 'ask-fatah: "Ask my resume" API'
+    description: >-
+      A small, guarded RAG + tool-calling chat API that answers questions about Fatahillah. It uses
+      only the content of this portfolio. It refuses off-topic requests, doesn't invent facts, and
+      keeps confidential details private.
+    facts:
+      - >-
+        CI/CD: GitHub Actions runs lint, strict type checks, tests and a Docker smoke test, and
+        deploys to Vercel only when everything passes.
+      - "Evals: 37/37, both local and live against the deployed API."
+    tags: [Python 3.12, FastAPI, RAG, Tool calling, Gemini API, Vercel]
+    url: https://github.com/fatah-illah/ask-fatah
+
 skills:
   Languages: [Python, "C# (.NET)", Java, Go (Golang), JavaScript, TypeScript, SQL]
   Frameworks: [ASP.NET WebForms (AJAX), ASP.NET MVC, Django, Spring Boot, FastAPI, Gin, React]

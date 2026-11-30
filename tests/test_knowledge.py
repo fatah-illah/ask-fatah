@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from app.knowledge import KNOWLEDGE_DIR, knowledge_files, load_profile
+from app.knowledge import KNOWLEDGE_DIR, Profile, knowledge_files, load_profile
 
 
 def test_profile_loads_and_validates() -> None:
@@ -21,6 +21,19 @@ def test_exactly_two_current_roles() -> None:
 def test_experience_is_newest_first() -> None:
     starts = [role.start for role in load_profile().experience]
     assert starts == sorted(starts, reverse=True)
+
+
+def test_projects_load() -> None:
+    projects = load_profile().projects
+    assert [p.id for p in projects] == ["ask-fatah"]
+    assert str(projects[0].url) == "https://github.com/fatah-illah/ask-fatah"
+
+
+def test_duplicate_project_ids_are_rejected() -> None:
+    data = load_profile().model_dump(mode="json")
+    data["projects"].append(data["projects"][0])
+    with pytest.raises(ValidationError, match="project ids must be unique"):
+        Profile.model_validate(data)
 
 
 def test_contact_has_only_public_fields() -> None:
