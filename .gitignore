@@ -19,3 +19,4 @@ htmlcov/
 
 # Vercel CLI link data
 .vercel/
+evals/results/
