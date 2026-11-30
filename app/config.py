@@ -1,0 +1,40 @@
+"""Application settings, loaded from environment variables (and a local .env)."""
+
+from functools import lru_cache
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+def _split_csv(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_embed_model: str = "gemini-embedding-001"
+
+    allowed_origins_raw: str = Field(
+        default="https://fatah-illah.github.io", alias="ALLOWED_ORIGINS"
+    )
+    denylist_raw: SecretStr = Field(default=SecretStr(""), alias="DENYLIST")
+
+    rate_limit_per_minute: int = Field(default=10, ge=1)
+    rate_limit_per_day: int = Field(default=60, ge=1)
+    global_daily_cap: int = Field(default=500, ge=1)
+
+    @property
+    def allowed_origins(self) -> list[str]:
+        return _split_csv(self.allowed_origins_raw)
+
+    @property
+    def denylist(self) -> list[str]:
+        return _split_csv(self.denylist_raw.get_secret_value())
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
