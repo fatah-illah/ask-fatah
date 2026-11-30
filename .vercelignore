@@ -1,0 +1,18 @@
+# Never upload local secrets or tooling, even when deploying from a laptop.
+.env
+.env.*
+!.env.example
+.venv
+.git
+.github
+.idea
+.vscode
+.mypy_cache
+.ruff_cache
+.pytest_cache
+**/__pycache__
+tests
+scripts
+evals
+Dockerfile
+.dockerignore

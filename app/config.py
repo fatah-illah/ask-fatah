@@ -21,19 +21,22 @@ class Settings(BaseSettings):
         default="https://fatah-illah.github.io", alias="ALLOWED_ORIGINS"
     )
     denylist_raw: SecretStr = Field(default=SecretStr(""), alias="DENYLIST")
-    # Production sets this to true: /chat then refuses to run (503) without a denylist,
-    # instead of silently answering with the output filter disabled.
-    require_denylist: bool = False
+    # Fail closed by default: /chat refuses to run (503) without a denylist instead of
+    # silently answering with the output filter disabled. Set false only for local tinkering.
+    require_denylist: bool = True
 
     relevance_threshold: float = Field(default=0.58, ge=-1.0, le=1.0)
     retrieval_k: int = Field(default=4, ge=1, le=10)
 
+    # In-process limits. On Vercel (serverless) each instance keeps its own counters, so
+    # these are best-effort there; the Vercel WAF rate-limit rule is the hard per-IP limit.
     rate_limit_per_minute: int = Field(default=10, ge=1)
     rate_limit_per_day: int = Field(default=60, ge=1)
     global_daily_cap: int = Field(default=500, ge=1)
 
-    # How the client IP is found behind Render's proxy: the entry TRUSTED_PROXY_HOPS from the
-    # right of CLIENT_IP_HEADER. 0 means "use the socket peer" (local development).
+    # How the client IP is found behind the platform proxy: the entry TRUSTED_PROXY_HOPS from
+    # the right of CLIENT_IP_HEADER. Vercel overwrites X-Forwarded-For with the client IP, so
+    # 1 is correct there. 0 means "use the socket peer".
     client_ip_header: str = "X-Forwarded-For"
     trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
 

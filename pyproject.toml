@@ -14,6 +14,10 @@ dependencies = [
     "uvicorn[standard]>=0.55.0",
 ]
 
+# Vercel's Python runtime: serve the FastAPI instance `app` from app/main.py.
+[tool.vercel]
+entrypoint = "app.main:app"
+
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",

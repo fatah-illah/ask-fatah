@@ -16,3 +16,6 @@ htmlcov/
 # Editors
 .idea/
 .vscode/
+
+# Vercel CLI link data
+.vercel/
