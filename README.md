@@ -8,6 +8,8 @@ A small, guarded **RAG + tool-calling chat API** that answers questions about me
 It uses **only** the content of my public portfolio: <https://fatah-illah.github.io/my-portofolio-project/>.
 It refuses off-topic requests, doesn't invent facts, and never reveals confidential names.
 
+**Try it:** open the chat widget on my portfolio: <https://fatah-illah.github.io/my-portofolio-project/> ([chat.js](https://github.com/fatah-illah/my-portofolio-project/blob/main/chat.js)).
+
 **Live demo:**
 
 ```bash
@@ -175,7 +177,6 @@ The eval set has 27 written cases plus one case per confidential name, generated
 - **Languages:** answers in English or Indonesian, whichever the visitor writes in.
 - **Logs:** Vercel Hobby keeps runtime logs for 1 hour.
 - **Nondeterminism:** the evals are a snapshot of LLM behaviour; re-run them after changing the model, prompt or knowledge.
-- **Not built yet:** the chat widget for the portfolio site is the next step.
 
 ## Run locally
 
