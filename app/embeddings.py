@@ -40,18 +40,27 @@ class GeminiEmbedder:
         self.dimensions = dimensions
 
     def _embed(self, texts: Sequence[str], task_type: str) -> Matrix:
-        from google.genai import types
+        from google.genai import errors, types
 
-        response = self._client.models.embed_content(
-            model=self.model,
-            contents=list(texts),
-            config=types.EmbedContentConfig(
-                task_type=task_type, output_dimensionality=self.dimensions
-            ),
-        )
+        from app.llm import LLMError, LLMQuotaError
+
+        try:
+            response = self._client.models.embed_content(
+                model=self.model,
+                contents=list(texts),
+                config=types.EmbedContentConfig(
+                    task_type=task_type, output_dimensionality=self.dimensions
+                ),
+            )
+        except errors.APIError as exc:
+            if exc.code == 429:
+                raise LLMQuotaError("Gemini embedding quota exceeded") from exc
+            raise LLMError(f"Gemini embedding error {exc.code} (model {self.model})") from exc
+        except Exception as exc:
+            raise LLMError(f"Gemini embedding call failed: {type(exc).__name__}") from exc
         embeddings = response.embeddings or []
         if len(embeddings) != len(texts):
-            raise RuntimeError(f"expected {len(texts)} embeddings, got {len(embeddings)}")
+            raise LLMError(f"expected {len(texts)} embeddings, got {len(embeddings)}")
         return normalize([e.values or [] for e in embeddings])
 
     def embed_documents(self, texts: Sequence[str]) -> Matrix:

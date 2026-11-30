@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     )
     denylist_raw: SecretStr = Field(default=SecretStr(""), alias="DENYLIST")
 
+    relevance_threshold: float = Field(default=0.58, ge=-1.0, le=1.0)
+    retrieval_k: int = Field(default=4, ge=1, le=10)
+
     rate_limit_per_minute: int = Field(default=10, ge=1)
     rate_limit_per_day: int = Field(default=60, ge=1)
     global_daily_cap: int = Field(default=500, ge=1)
