@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     rate_limit_per_day: int = Field(default=60, ge=1)
     global_daily_cap: int = Field(default=500, ge=1)
 
+    # How the client IP is found behind Render's proxy: the entry TRUSTED_PROXY_HOPS from the
+    # right of CLIENT_IP_HEADER. 0 means "use the socket peer" (local development).
+    client_ip_header: str = "X-Forwarded-For"
+    trusted_proxy_hops: int = Field(default=1, ge=0, le=5)
+
     @property
     def allowed_origins(self) -> list[str]:
         return _split_csv(self.allowed_origins_raw)

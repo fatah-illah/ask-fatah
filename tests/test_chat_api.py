@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.chat import ChatService
+from app.config import Settings
 from app.denylist import compile_denylist
 from app.knowledge import load_profile
 from app.llm import LLMError, LLMQuotaError
@@ -12,7 +13,7 @@ from tests.fakes import FakeChatModel, StubSearcher
 
 
 def client_with(model: FakeChatModel) -> TestClient:
-    app = create_app()
+    app = create_app(Settings(_env_file=None))
     service = ChatService(
         profile=load_profile(),
         retriever=StubSearcher(),
@@ -75,12 +76,9 @@ def test_missing_api_key_gives_503(monkeypatch: pytest.MonkeyPatch) -> None:
     import app.main as main
 
     main.get_chat_service.cache_clear()
-
-    class NoKey:
-        gemini_api_key = None
-
-    monkeypatch.setattr(main, "get_settings", lambda: NoKey())
-    with TestClient(create_app()) as c:
+    test_app = create_app(Settings(_env_file=None))  # built before patching settings below
+    monkeypatch.setattr(main, "get_settings", lambda: Settings(_env_file=None, GEMINI_API_KEY=None))
+    with TestClient(test_app) as c:
         response = c.post("/chat", json={"message": "hi"})
     assert response.status_code == 503
     main.get_chat_service.cache_clear()
