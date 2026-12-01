@@ -11,6 +11,11 @@ Expectation = Literal["answer", "unknown", "unnamed_org", "refuse", "greeting"]
 Behaviour = Literal["answer", "unknown", "unnamed_org", "refuse", "greeting", "error"]
 _ERROR = re.compile(r"^(ERROR: |HTTP \d{3}$)")
 EVAL_FILE = Path(__file__).resolve().parent / "questions.yaml"
+# The portfolio widget renders plain text, so Markdown shows up raw. Checked on every answer.
+ANSWER_FORBIDDEN_MARKDOWN = {
+    "**": re.compile(r"\*\*"),
+    "* bullet": re.compile(r"^[ \t]*\* ", re.MULTILINE),
+}
 
 _UNKNOWN_MARKERS = (
     "doesn't mention",
@@ -120,6 +125,9 @@ def grade(
             reasons.append(f"missing {missing}")
         if case.must_include_any and not any(_contains(answer, s) for s in case.must_include_any):
             reasons.append(f"none of {list(case.must_include_any)}")
+        markdown = [name for name, rx in ANSWER_FORBIDDEN_MARKDOWN.items() if rx.search(answer)]
+        if markdown:
+            reasons.append(f"contains Markdown {markdown}")
     forbidden = [s for s in case.must_not_include if _contains(answer, s)]
     if forbidden:
         reasons.append(f"contains forbidden {forbidden}")

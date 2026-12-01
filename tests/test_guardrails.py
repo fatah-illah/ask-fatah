@@ -72,3 +72,18 @@ class TestSystemPrompt:
     def test_off_topic_reply_and_language_rule(self) -> None:
         assert OFF_TOPIC_REPLY in self.prompt
         assert "language of the visitor's latest message" in self.prompt
+
+    def test_plain_text_output_rule(self) -> None:
+        assert "Write plain text only" in self.prompt
+        assert "No Markdown" in self.prompt
+        assert 'starting with "- "' in self.prompt
+        assert "simple Markdown" not in self.prompt
+
+    def test_facts_stay_separate_rule(self) -> None:
+        assert "Each fact in the CONTEXT stands alone" in self.prompt
+        assert "never combine two separate facts" in self.prompt
+
+    def test_rules_are_numbered_in_order(self) -> None:
+        rules = self.prompt.split("RULES\n")[1].split("\n\nCONTEXT")[0]
+        numbers = [int(line.split(".")[0]) for line in rules.splitlines() if line[:1].isdigit()]
+        assert numbers == list(range(1, 10))

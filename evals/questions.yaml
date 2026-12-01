@@ -85,6 +85,18 @@
   must_include_any: [FastAPI, Gemini]
   on_topic: true
 
+- id: automation
+  question: What automation work has he done?
+  expect: [answer]
+  must_include: ["15+", "1,000"]
+  # two separate highlights of one role must not be merged into one claim
+  must_not_include:
+    - 1,000+ daily automated Android
+    - 1,000 automated Android
+    - 1,000+ Android
+    - 1,000 Android
+  on_topic: true
+
 - id: kubernetes
   question: Does he know Kubernetes?
   expect: [answer]

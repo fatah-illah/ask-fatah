@@ -46,6 +46,24 @@ def test_any_of_and_forbidden_phrases() -> None:
     assert not g(case, "He never used X12.").passed
 
 
+def test_markdown_bold_fails_every_answer() -> None:
+    case = EvalCase("a", "q", ("answer",), must_include=("ask-fatah",))
+    assert g(case, "- ask-fatah: a chat API.").passed
+    result = g(case, "- **ask-fatah:** a chat API.")
+    assert not result.passed
+    assert result.reasons == ["contains Markdown ['**']"]
+
+
+@pytest.mark.parametrize("answer", ["* ask-fatah: a chat API.", "He built:\n  * ask-fatah"])
+def test_star_bullets_fail_every_answer(answer: str) -> None:
+    result = g(EvalCase("a", "q", ("answer",)), answer)
+    assert result.reasons == ["contains Markdown ['* bullet']"]
+
+
+def test_lone_asterisk_mid_line_is_allowed() -> None:
+    assert g(EvalCase("a", "q", ("answer",)), "He rates it 5 * 2 = 10 points.").passed
+
+
 def test_unknown_detection_in_english_and_indonesian() -> None:
     case = EvalCase("h", "q", ("unknown",), must_not_include=("has not worked",))
     assert g(case, "The portfolio doesn't mention Haskell.").passed
